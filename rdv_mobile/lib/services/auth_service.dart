@@ -10,10 +10,10 @@ class AuthService {
   // LOGIN
   // ==========================
 
-  static Future<bool> login(
-      String username,
-      String password
-      ) async {
+ static Future<bool> login(
+    String email,
+    String password
+    ) async {
 
 
     final response = await ApiService.post(
@@ -21,15 +21,13 @@ class AuthService {
       "login/",
 
       {
-        "username": username,
+        "email": email,
 
         "password": password,
 
       },
 
     );
-
-
 
     // Si Django retourne un token
 
@@ -55,10 +53,10 @@ class AuthService {
 
 
 
-      await prefs.setString(
-        "username",
-        response["username"],
-      );
+     await prefs.setString(
+  "email",
+  response["email"],
+);
 
 
 

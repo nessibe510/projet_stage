@@ -47,7 +47,7 @@ final dateNaissanceController =
     TextEditingController();
   bool loading = false;
 
-final usernameController = TextEditingController();
+// final usernameController = TextEditingController();
 
 
   Future<void> inscrire() async {
@@ -67,7 +67,7 @@ final usernameController = TextEditingController();
       final response =
      await AuthService.registerPatient({
 
-  "username": usernameController.text,
+  // "username": usernameController.text,
 
   "email": emailController.text,
 
@@ -246,19 +246,8 @@ final usernameController = TextEditingController();
 
               const SizedBox(height:15),
 
-TextField(
 
-  controller: usernameController,
 
-  decoration: const InputDecoration(
-
-    labelText: "Username",
-
-    border: OutlineInputBorder(),
-
-  ),
-
-),
 
               TextField(
 
