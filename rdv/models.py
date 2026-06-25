@@ -74,7 +74,8 @@ class Medecin(models.Model):
 
 
 class Disponibilite(models.Model):
-
+    def __str__(self):
+        return f"{self.medecin} - {self.date_disponibilite}"
     date_disponibilite = models.DateField()
     heure_debut = models.TimeField()
     heure_fin = models.TimeField()
@@ -84,8 +85,7 @@ class Disponibilite(models.Model):
         on_delete=models.CASCADE
     )
 
-    def __str__(self):
-        return f"{self.medecin} - {self.date_disponibilite}"
+
 class RendezVous(models.Model):
 
     STATUT_CHOICES = (

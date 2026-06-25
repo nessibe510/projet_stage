@@ -21,10 +21,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.decorators import permission_classes
 
 
+
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def register_patient(request):
-    username = request.data.get('username')
     email = request.data.get('email')
     password = request.data.get('password')
 
@@ -33,25 +33,20 @@ def register_patient(request):
     date_naissance = request.data.get('date_naissance')
     telephone = request.data.get('telephone')
 
-
-    # vérifier username
-    if User.objects.filter(username=username).exists():
+    if User.objects.filter(email=email).exists():
         return Response(
-            {"error": "Username existe déjà"},
+            {"error": "Email existe déjà"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
-
-    # créer User Django
     user = User.objects.create_user(
-        username=username,
+        username=email,
         email=email,
         password=password,
         role="patient"
     )
 
 
-    # créer profil Patient
     Patient.objects.create(
         user=user,
         nom=nom,
@@ -60,42 +55,40 @@ def register_patient(request):
         telephone=telephone
     )
 
-
     return Response(
         {
-            "message": "Patient créé avec succès"
+            "message": "Patient créé avec succès",
+            "email": email
         },
         status=status.HTTP_201_CREATED
     )
-
-
-
 # =========================
 # INSCRIPTION MEDECIN
 # =========================
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def register_medecin(request):
 
-    username = request.data.get('username')
     email = request.data.get('email')
     password = request.data.get('password')
 
     nom = request.data.get('nom')
     prenom = request.data.get('prenom')
     telephone = request.data.get('telephone')
-    specialite = request.data.get('specialite')
+
+    specialite_id = request.data.get('specialite')
 
 
-    if User.objects.filter(username=username).exists():
+    if User.objects.filter(email=email).exists():
         return Response(
-            {"error": "Username existe déjà"},
+            {"error": "Email existe déjà"},
             status=status.HTTP_400_BAD_REQUEST
         )
 
 
     user = User.objects.create_user(
-        username=username,
+        username=email,
         email=email,
         password=password,
         role="medecin"
@@ -107,7 +100,7 @@ def register_medecin(request):
         nom=nom,
         prenom=prenom,
         telephone=telephone,
-        specialite_id=specialite
+        specialite_id=specialite_id
     )
 
 
@@ -118,29 +111,39 @@ def register_medecin(request):
         status=status.HTTP_201_CREATED
     )
 
-
-
 # =========================
 # LOGIN
 # =========================
 
 @api_view(['POST'])
+@permission_classes([AllowAny])
 def login(request):
 
-    username = request.data.get('username')
+    email = request.data.get('email')
     password = request.data.get('password')
 
 
-    user = authenticate(
-        username=username,
-        password=password
-    )
+    try:
 
+        user = User.objects.get(
+            email=email
+        )
 
-    if user is None:
+    except User.DoesNotExist:
+
         return Response(
             {
-                "error": "Username ou mot de passe incorrect"
+                "error": "Email ou mot de passe incorrect"
+            },
+            status=status.HTTP_401_UNAUTHORIZED
+        )
+
+
+    if not user.check_password(password):
+
+        return Response(
+            {
+                "error": "Email ou mot de passe incorrect"
             },
             status=status.HTTP_401_UNAUTHORIZED
         )
@@ -153,11 +156,10 @@ def login(request):
         {
             "refresh": str(refresh),
             "access": str(refresh.access_token),
-            "username": user.username,
+            "email": user.email,
             "role": user.role
         }
     )
-
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 
@@ -303,8 +305,6 @@ class DisponibiliteViewSet(viewsets.ModelViewSet):
 # RENDEZ VOUS
 # =========================
 
-from rest_framework.decorators import action
-from rest_framework.response import Response
 
 
 from rest_framework.decorators import action
@@ -337,7 +337,7 @@ class RendezVousViewSet(viewsets.ModelViewSet):
 
         return RendezVous.objects.none()
 
-    @action(detail=True, methods=['post'])
+
     @action(detail=True, methods=['post'])
     def confirmer(self, request, pk=None):
 
@@ -355,7 +355,7 @@ class RendezVousViewSet(viewsets.ModelViewSet):
         return Response({
             "message": "Rendez-vous confirmé"
         })
-    @action(detail=True, methods=['post'])
+
     @action(detail=True, methods=['post'])
     def annuler(self, request, pk=None):
 
